@@ -1,26 +1,64 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f6f5f2;
+  --surface: #ffffff;
+  --foreground: #17181c;
+  --muted: #62656f;
+  --line: #e3e1da;
+  --accent: #4f46e5;
+  --danger: #b42318;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0e1015;
+    --surface: #171a21;
+    --foreground: #ecedf1;
+    --muted: #9a9fad;
+    --line: #2a2e38;
+    --accent: #8b85ff;
+    --danger: #ff8a80;
+  }
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), Arial, sans-serif;
 }
+
+/* Shared looks, so the same styling isn't repeated in every file. */
+@layer components {
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+  }
+  .field {
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    min-width: 0;
+  }
+  .button {
+    background: var(--accent);
+    color: var(--background);
+    border-radius: 0.5rem;
+    padding: 0.5rem 1rem;
+    font-weight: 600;
+  }
+  .link {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+}
+
+button { cursor: pointer; }
