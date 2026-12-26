@@ -7,8 +7,8 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { TodayGlass } from "@/components/TodayGlass";
 import { groupActions, isOverdue } from "@/lib/actions";
 import { toISODate } from "@/lib/dates";
-import { sampleActions } from "@/lib/sample";
-import { addActions, useActions, useHours } from "@/lib/store";
+import { isSample, sampleActions } from "@/lib/sample";
+import { addActions, removeWhere, useActions, useHours } from "@/lib/store";
 
 export default function Home() {
   const actions = useActions();
@@ -43,8 +43,8 @@ function Board({ actions, today, hours }: { actions: NonNullable<ReturnType<type
 
   return (
     <>
-      {actions.length > 0 && <TodayGlass actions={actions} hours={hours} />}
-      <Dump projects={projects} today={today} />
+      {actions.length > 0 && <TodayGlass actions={actions} hours={hours} today={today} />}
+      <Dump actions={actions} projects={projects} today={today} />
       <details>
         <summary className="link cursor-pointer">Add one by hand</summary>
         <div className="mt-3"><AddAction projects={projects} /></div>
@@ -59,6 +59,9 @@ function Board({ actions, today, hours }: { actions: NonNullable<ReturnType<type
         </div>
       ) : (
         <>
+          {actions.some(isSample) && (
+            <button className="link" onClick={() => removeWhere(isSample)}>Clear the sample tasks</button>
+          )}
           {overdue > 0 && (
             <p className="font-semibold text-(--danger)">{overdue} overdue</p>
           )}

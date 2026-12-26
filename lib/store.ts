@@ -95,3 +95,7 @@ export function updateAction(id: string, changes: Partial<Action>) {
 export function deleteAction(id: string) {
   write(read().filter((a) => a.id !== id));
 }
+
+export function removeWhere(test: (action: Action) => boolean) {
+  write(read().filter((a) => !test(a)));
+}

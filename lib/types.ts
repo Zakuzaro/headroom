@@ -14,6 +14,8 @@ export type Action = {
   done: boolean;
   /** The words in your note this task came from. */
   source?: string;
+  /** True for the made-up example tasks, so they can be cleared. */
+  sample?: boolean;
 };
 
 /** What you provide when adding an action. The app fills in the rest. */

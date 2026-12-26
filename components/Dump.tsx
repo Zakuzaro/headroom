@@ -2,11 +2,13 @@
 
 import { useState } from "react";
 import { MAX_NOTE_LENGTH, type Draft, type DumpResult } from "@/lib/dump";
+import { formatDue } from "@/lib/dates";
 import { formatMinutes } from "@/lib/plan";
+import { findSimilar } from "@/lib/similar";
 import { addActions } from "@/lib/store";
-import { ME } from "@/lib/types";
+import { ME, type Action } from "@/lib/types";
 
-export function Dump({ projects, today }: { projects: string[]; today: string }) {
+export function Dump({ actions, projects, today }: { actions: Action[]; projects: string[]; today: string }) {
   const [note, setNote] = useState("");
   const [result, setResult] = useState<DumpResult | null>(null);
   const [error, setError] = useState("");
@@ -72,7 +74,9 @@ export function Dump({ projects, today }: { projects: string[]; today: string })
         <div className="space-y-3">
           <p>{result.summary}</p>
           {result.drafts.length === 0 && <p className="text-(--muted)">I found nothing that needs doing.</p>}
-          {result.drafts.map((draft, i) => (
+          {result.drafts.map((draft, i) => {
+            const twin = findSimilar(draft.title, actions);
+            return (
             <article key={i} className="card space-y-2 p-4">
               <div className="flex justify-between gap-3">
                 <p className="text-lg">{draft.title}</p>
@@ -80,7 +84,13 @@ export function Dump({ projects, today }: { projects: string[]; today: string })
               </div>
               <p className="text-sm text-(--muted)">
                 {draft.project} · {formatMinutes(draft.minutes ?? 60)}
+                {draft.due && ` · ${formatDue(draft.due)}`}
               </p>
+              {twin && (
+                <p className="text-sm font-semibold">
+                  Looks like one you already have: &ldquo;{twin.title}&rdquo;. ✕ leaves this one out.
+                </p>
+              )}
               {draft.sourceFound ? (
                 <blockquote className="text-sm text-(--muted)">&ldquo;{draft.source}&rdquo;</blockquote>
               ) : (
@@ -96,7 +106,8 @@ export function Dump({ projects, today }: { projects: string[]; today: string })
                   value={draft.due ?? ""} onChange={(e) => change(i, { due: e.target.value || null })} />
               </div>
             </article>
-          ))}
+            );
+          })}
           {result.drafts.length > 0 && (
             <button className="button w-full" onClick={accept}>Pour into my week</button>
           )}

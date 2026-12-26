@@ -16,7 +16,7 @@ Live: https://headroom-tau.vercel.app
 ## Not built yet
 
 - A week view, your own priority rules, and a view of neglected projects.
-- The glass fills with your soonest-due tasks, even ones due later in the week.
+- The glass only warns about work due today or late. It does not yet warn that a later deadline is becoming too tight.
 
 ## How to run it
 
@@ -70,6 +70,16 @@ Claude (by Anthropic) wrote most of the code. I chose the product, its name and 
 
 - **How it was found:** a timeout error in the server log.
 - **Fix:** switched to the lighter `gemini-3.5-flash-lite`, since reading a note is a simple job. The same test note then came back as tasks.
+
+**The answers vary between runs.** The same test note gave a different date for "next friday" (1 January, then 8 January), different time estimates, and one title in English, then in Afrikaans. A client proposal was filed under "Personal".
+
+- **How it was found:** pasting one note locally and again on the live site, and comparing.
+- **Fix tried:** the prompt now lists the coming dates and has fixed rules for weekdays, projects, time estimates and language. Not yet confirmed. Every task is still shown for review.
+
+**The glass cried wolf.** The AI-written planner counted every task as today's, so a proposal due next week showed as not fitting today.
+
+- **How it was found:** reading the headline on the live site.
+- **Fix:** only work due today or late can overflow. Later work fills spare room.
 
 ## What I would improve with more time
 

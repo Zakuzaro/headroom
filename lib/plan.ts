@@ -19,9 +19,11 @@ export function formatMinutes(minutes: number): string {
 
 /**
  * Goes through your open tasks, soonest first, and pours each one in if it
- * still fits. Whatever doesn't fit overflows.
+ * still fits. Only work due today (or late) can overflow. Later work fills
+ * spare room, and simply waits when there is none.
  */
-export function planToday(actions: Action[], capacity: number) {
+export function planToday(actions: Action[], capacity: number, today: string) {
+  const dueNow = (a: Action) => a.due !== null && a.due <= today;
   const mine = actions.filter((a) => a.owner === ME).sort(compareActions);
   const fitting = new Set<string>();
   const overflow: Action[] = [];
@@ -32,10 +34,13 @@ export function planToday(actions: Action[], capacity: number) {
     if (used + minutesOf(action) <= capacity) {
       fitting.add(action.id);
       used += minutesOf(action);
-    } else {
+    } else if (dueNow(action)) {
       overflow.push(action);
     }
   }
 
-  return { mine, fitting, overflow, free: capacity - used };
+  const early = mine.filter((a) => !a.done && fitting.has(a.id) && !dueNow(a)).length;
+  const waiting = mine.filter((a) => !a.done && !fitting.has(a.id) && !dueNow(a)).length;
+
+  return { mine, fitting, overflow, early, waiting, free: capacity - used };
 }

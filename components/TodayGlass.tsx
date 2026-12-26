@@ -6,9 +6,9 @@ import type { Action } from "@/lib/types";
 
 const SHADES = ["layer-a", "layer-b", "layer-c"];
 
-export function TodayGlass({ actions, hours }: { actions: Action[]; hours: number }) {
+export function TodayGlass({ actions, hours, today }: { actions: Action[]; hours: number; today: string }) {
   const capacity = hours * 60;
-  const { mine, fitting, overflow, free } = planToday(actions, capacity);
+  const { mine, fitting, overflow, early, waiting, free } = planToday(actions, capacity, today);
   const projects = [...new Set(actions.map((a) => a.project))].sort();
   const shade = (a: Action) => SHADES[projects.indexOf(a.project) % SHADES.length];
   const height = Math.max(360, hours * 40); // pixels
@@ -47,6 +47,13 @@ export function TodayGlass({ actions, hours }: { actions: Action[]; hours: numbe
         <p className="mt-4">
           <strong>{overflow[0].title}</strong>
           {overflow.length > 1 ? ` and ${overflow.length - 1} more won't` : " won't"} fit today.
+        </p>
+      )}
+
+      {(early > 0 || waiting > 0) && (
+        <p className="mt-3 text-sm text-(--muted)">
+          {early > 0 && `${early} in the glass ${early === 1 ? "isn't" : "aren't"} due today. `}
+          {waiting > 0 && `${waiting} more for later.`}
         </p>
       )}
 
