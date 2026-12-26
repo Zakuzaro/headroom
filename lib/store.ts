@@ -53,6 +53,36 @@ export function useActions(): Action[] | null {
   return useSyncExternalStore(subscribe, read, () => null);
 }
 
+const HOURS_KEY = "headroom.hours.v1";
+const DEFAULT_HOURS = 6;
+let hoursCache: number | null = null;
+
+function readHours(): number {
+  if (hoursCache !== null) return hoursCache;
+  let saved = DEFAULT_HOURS;
+  try {
+    saved = Number(localStorage.getItem(HOURS_KEY)) || DEFAULT_HOURS;
+  } catch {
+    // Storage blocked: use the default.
+  }
+  return (hoursCache = saved);
+}
+
+/** How many hours you have today. */
+export function useHours(): number {
+  return useSyncExternalStore(subscribe, readHours, () => DEFAULT_HOURS);
+}
+
+export function setHours(hours: number) {
+  hoursCache = Math.min(12, Math.max(1, hours));
+  try {
+    localStorage.setItem(HOURS_KEY, String(hoursCache));
+  } catch {
+    // Not saved, but still used until the page is closed.
+  }
+  listeners.forEach((notify) => notify());
+}
+
 export function addActions(items: NewAction[]) {
   const created = items.map((item) => ({ ...item, id: crypto.randomUUID(), done: false }));
   write([...read(), ...created]);

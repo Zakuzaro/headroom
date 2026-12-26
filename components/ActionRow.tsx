@@ -2,6 +2,7 @@
 
 import { isOverdue } from "@/lib/actions";
 import { formatDue } from "@/lib/dates";
+import { formatMinutes, minutesOf } from "@/lib/plan";
 import { deleteAction, updateAction } from "@/lib/store";
 import { ME, type Action } from "@/lib/types";
 
@@ -18,6 +19,7 @@ export function ActionRow({ action, today }: { action: Action; today: string }) 
         <p className={action.done ? "line-through opacity-50" : ""}>{action.title}</p>
         <p className="mt-0.5 text-sm text-(--muted)">
           {action.project}
+          {` · ${formatMinutes(minutesOf(action))}`}
           {action.owner && action.owner !== ME && ` · ${action.owner}`}
           {action.due && (
             <span className={overdue ? "font-semibold text-(--danger)" : ""}>

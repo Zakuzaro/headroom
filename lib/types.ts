@@ -9,6 +9,8 @@ export type Action = {
   /** A date as "YYYY-MM-DD", or null when there isn't one. */
   due: string | null;
   important: boolean;
+  /** Rough time needed. Tasks saved before this existed don't have it. */
+  minutes?: number;
   done: boolean;
 };
 
@@ -16,3 +18,5 @@ export type Action = {
 export type NewAction = Omit<Action, "id" | "done">;
 
 export const ME = "Me";
+
+export const DEFAULT_MINUTES = 60;

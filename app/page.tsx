@@ -2,40 +2,47 @@
 
 import { ActionList } from "@/components/ActionList";
 import { AddAction } from "@/components/AddAction";
+import { ThemeToggle } from "@/components/ThemeToggle";
+import { TodayGlass } from "@/components/TodayGlass";
 import { groupActions, isOverdue } from "@/lib/actions";
 import { toISODate } from "@/lib/dates";
 import { sampleActions } from "@/lib/sample";
-import { addActions, useActions } from "@/lib/store";
+import { addActions, useActions, useHours } from "@/lib/store";
 
 export default function Home() {
   const actions = useActions();
+  const hours = useHours();
   const today = toISODate(new Date());
 
   return (
     <main className="mx-auto w-full max-w-2xl space-y-8 px-4 py-10">
-      <header>
+      <header className="flex items-start justify-between gap-4">
+        <div>
         <h1 className="text-3xl font-bold tracking-tight">
           Head<span className="text-(--accent)">room</span>
         </h1>
         <p className="text-(--muted)">Tell me everything. I&apos;ll tell you what fits.</p>
+        </div>
+        <ThemeToggle />
       </header>
 
       {actions === null ? (
         <p className="text-(--muted)">Loading…</p>
       ) : (
-        <Board actions={actions} today={today} />
+        <Board actions={actions} today={today} hours={hours} />
       )}
     </main>
   );
 }
 
-function Board({ actions, today }: { actions: NonNullable<ReturnType<typeof useActions>>; today: string }) {
+function Board({ actions, today, hours }: { actions: NonNullable<ReturnType<typeof useActions>>; today: string; hours: number }) {
   const groups = groupActions(actions);
   const projects = [...new Set(actions.map((a) => a.project))].sort();
   const overdue = actions.filter((a) => isOverdue(a, today)).length;
 
   return (
     <>
+      {actions.length > 0 && <TodayGlass actions={actions} hours={hours} />}
       <AddAction projects={projects} />
 
       {actions.length === 0 ? (

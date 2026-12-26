@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { formatMinutes } from "@/lib/plan";
 import { addActions } from "@/lib/store";
 import { ME } from "@/lib/types";
 
@@ -10,6 +11,7 @@ export function AddAction({ projects }: { projects: string[] }) {
   const [owner, setOwner] = useState(ME);
   const [due, setDue] = useState("");
   const [important, setImportant] = useState(false);
+  const [minutes, setMinutes] = useState(60);
 
   function submit(event: React.FormEvent) {
     event.preventDefault(); // stop the browser reloading the page
@@ -21,6 +23,7 @@ export function AddAction({ projects }: { projects: string[] }) {
         owner: owner.trim() || null,
         due: due || null,
         important,
+        minutes,
       },
     ]);
     setTitle("");
@@ -41,7 +44,11 @@ export function AddAction({ projects }: { projects: string[] }) {
         value={owner} onChange={(e) => setOwner(e.target.value)} />
       <input className="field sm:col-span-2" aria-label="Due date" type="date"
         value={due} onChange={(e) => setDue(e.target.value)} />
-      <label className="flex items-center gap-2 text-sm sm:col-span-4">
+      <select className="field sm:col-span-2" aria-label="How long it takes"
+        value={minutes} onChange={(e) => setMinutes(Number(e.target.value))}>
+        {[30, 60, 120, 180, 240].map((m) => <option key={m} value={m}>{formatMinutes(m)}</option>)}
+      </select>
+      <label className="flex items-center gap-2 text-sm sm:col-span-2">
         <input type="checkbox" checked={important} onChange={(e) => setImportant(e.target.checked)} />
         Important
       </label>
