@@ -2,6 +2,7 @@
 
 import { ActionList } from "@/components/ActionList";
 import { AddAction } from "@/components/AddAction";
+import { Dump } from "@/components/Dump";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { TodayGlass } from "@/components/TodayGlass";
 import { groupActions, isOverdue } from "@/lib/actions";
@@ -43,11 +44,15 @@ function Board({ actions, today, hours }: { actions: NonNullable<ReturnType<type
   return (
     <>
       {actions.length > 0 && <TodayGlass actions={actions} hours={hours} />}
-      <AddAction projects={projects} />
+      <Dump projects={projects} today={today} />
+      <details>
+        <summary className="link cursor-pointer">Add one by hand</summary>
+        <div className="mt-3"><AddAction projects={projects} /></div>
+      </details>
 
       {actions.length === 0 ? (
         <div className="card p-6 text-center">
-          <p className="mb-3">Nothing here yet. Add a task, or see how it looks with examples.</p>
+          <p className="mb-3">Nothing here yet. Paste a note, or see how it looks with examples.</p>
           <button className="button" onClick={() => addActions(sampleActions())}>
             Load sample week
           </button>

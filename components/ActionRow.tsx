@@ -27,6 +27,9 @@ export function ActionRow({ action, today }: { action: Action; today: string }) 
             </span>
           )}
         </p>
+        {action.source && (
+          <p className="mt-0.5 text-sm text-(--muted) italic">&ldquo;{action.source}&rdquo;</p>
+        )}
         {action.owner === null && !action.done && (
           <button className="link mt-1 text-sm" onClick={() => updateAction(action.id, { owner: ME })}>
             That&apos;s mine

@@ -12,6 +12,8 @@ export type Action = {
   /** Rough time needed. Tasks saved before this existed don't have it. */
   minutes?: number;
   done: boolean;
+  /** The words in your note this task came from. */
+  source?: string;
 };
 
 /** What you provide when adding an action. The app fills in the rest. */
