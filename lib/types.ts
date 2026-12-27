@@ -23,7 +23,7 @@ export type Action = {
 };
 
 /** What you provide when adding an action. The app fills in the rest. */
-export type NewAction = Omit<Action, "id" | "done">;
+export type NewAction = Omit<Action, "id" | "done"> & { done?: boolean };
 
 export const ME = "Me";
 

@@ -13,13 +13,13 @@ Live: https://headroom-tau.vercel.app
 - **Week:** five days as five glasses. Long tasks carry over to the next day, and you set the hours per day.
 - **Your priorities:** order the rules (project minimums, deadlines, marked important, makes money, longest neglected) or pin a task.
 - **Late warnings:** what will be late, and whether your own order caused it.
+- **Radar:** each project's share of the plan, flagging ones going quiet (nothing finished in a week, or no room).
 - **Undo** for recent changes.
 - **All actions:** yours, loose ends, waiting on others, and done.
 - Light and dark mode. Tasks are saved in your browser, with no login.
 
 ## Not built yet
 
-- A view of neglected projects.
 - Dragging rules to reorder them (there are up and down buttons).
 - The plan only looks five days ahead, so a big task due later gets no early warning.
 
@@ -57,6 +57,8 @@ The two misses:
 - "Finish the invoice by Wednesday, and also fix the contact form" (in mixed English and Afrikaans) put Wednesday on both. The answer key gives the form no date, but the sentence can be read either way, so I left the prompt and the key alone.
 
 **Second run, with that rule:** 37 of 38 found, right owner 36 of 37, right date 37 of 37. The rule did not fix the Ayesha miss, and "Kyle said he'll pay Friday" was no longer picked up. The mixed-language date came out right with no change aimed at it, so results move between runs. I then reworded the rule with an example of each case.
+
+**Third run:** 38 of 38 found, 0 invented, every owner and date right (`eval/results.md`). The prompt was changed twice after seeing results on these same notes, so this shows the fixes worked here, not how it will do on new notes.
 
 The limits: the notes are short, made up, and written with the same AI that wrote the prompt, and each run is a single sample. Real notes will be harder.
 

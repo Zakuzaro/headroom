@@ -23,6 +23,7 @@ function examples(today: Date): NewAction[] {
     { title: "Renew the domain", minutes: 30, project: "Web work", owner: ME, due: day(-1), important: true },
     { title: "Write the client proposal", minutes: 120, project: "Web work", owner: ME, due: day(0), important: false },
     { title: "Fix the sound bug", minutes: 120, project: "Game", owner: ME, due: day(0), important: false },
+    { title: "Tune the jump sound", minutes: 60, project: "Game", owner: ME, due: null, important: false, done: true, doneAt: day(-10) },
     { title: "Sketch the menu art", minutes: 120, project: "Game", owner: "Sam", due: day(6), important: false },
     { title: "Send logo files", minutes: 30, project: "Web work", owner: "Thandi", due: null, important: false },
     { title: "Book the car service", minutes: 30, project: "Personal", owner: null, due: null, important: false },

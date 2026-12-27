@@ -10,7 +10,7 @@ const task = (id: string, due: string | null, minutes = 60, title = id): Action 
 });
 
 describe("the sample week", () => {
-  const sample = sampleActions(new Date(2026, 11, 27)).map((a, i) => ({ ...a, id: String(i), done: false }));
+  const sample = sampleActions(new Date(2026, 11, 27)).map((a, i) => ({ done: false, ...a, id: String(i) }));
   it("overflows by one task on a six hour day", () => {
     expect(todayView(schedule(sample, DEFAULT_SETTINGS, today, 6), today).overflow.map((b) => b.action.title)).toEqual(["Fix the sound bug"]);
   });

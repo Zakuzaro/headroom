@@ -102,7 +102,7 @@ export function setHours(hours: number) {
 }
 
 export function addActions(items: NewAction[]) {
-  const created = items.map((item) => ({ ...item, id: crypto.randomUUID(), done: false }));
+  const created = items.map((item) => ({ done: false, ...item, id: crypto.randomUUID() }));
   write([...read(), ...created]);
 }
 

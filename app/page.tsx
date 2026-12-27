@@ -5,6 +5,7 @@ import { ActionList } from "@/components/ActionList";
 import { AddAction } from "@/components/AddAction";
 import { Dump } from "@/components/Dump";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { Radar } from "@/components/Radar";
 import { TodayGlass } from "@/components/TodayGlass";
 import { Week } from "@/components/Week";
 import { groupActions, isOverdue } from "@/lib/actions";
@@ -43,7 +44,7 @@ function Board({ actions, today, hours }: { actions: NonNullable<ReturnType<type
   const projects = [...new Set(actions.map((a) => a.project))].sort();
   const settings = useSettings();
   const canUndo = useCanUndo();
-  const [view, setView] = useState<"today" | "week">("today");
+  const [view, setView] = useState<"today" | "week" | "radar">("today");
   const overdue = actions.filter((a) => isOverdue(a, today)).length;
 
   return (
@@ -51,16 +52,16 @@ function Board({ actions, today, hours }: { actions: NonNullable<ReturnType<type
       {actions.length > 0 && (
         <>
           <nav className="flex justify-center gap-2" aria-label="View">
-            {(["today", "week"] as const).map((name) => (
+            {(["today", "week", "radar"] as const).map((name) => (
               <button key={name} aria-pressed={view === name} onClick={() => setView(name)}
                 className={`rounded-full px-5 py-1.5 capitalize ${view === name ? "bg-(--foreground) text-(--background)" : "text-(--muted)"}`}>
                 {name}
               </button>
             ))}
           </nav>
-          {view === "today"
-            ? <TodayGlass actions={actions} settings={settings} hours={hours} today={today} />
-            : <Week actions={actions} settings={settings} hours={hours} today={today} />}
+          {view === "today" && <TodayGlass actions={actions} settings={settings} hours={hours} today={today} />}
+          {view === "week" && <Week actions={actions} settings={settings} hours={hours} today={today} />}
+          {view === "radar" && <Radar actions={actions} settings={settings} hours={hours} today={today} />}
         </>
       )}
       <Dump actions={actions} projects={projects} today={today} />
