@@ -3,6 +3,7 @@
 import { addDays, toISODate } from "./dates";
 import { minutesOf } from "./plan";
 import { ME, type Action } from "./types";
+import { explainPick } from "./why";
 
 export const RULES = {
   minimum: "Project minimums",
@@ -34,7 +35,7 @@ export const DAY_COUNT = 5;
 const SMALLEST_SLOT = 30;
 const NEVER = "9999-12-31";
 
-export type Block = { action: Action; minutes: number };
+export type Block = { action: Action; minutes: number; why?: string };
 export type Day = { date: string; capacity: number; blocks: Block[]; free: number };
 export type Late = { action: Action; finish: string | null; overdue: boolean };
 export type Plan = { days: Day[]; unplaced: Block[]; late: Late[] };
@@ -89,10 +90,11 @@ export function schedule(actions: Action[], settings: Settings, today: string, u
     const blocks: Block[] = [];
     let free = capacity;
     while (free >= SMALLEST_SLOT) {
-      const next = open.filter((a) => left.get(a.id)! > 0).sort(compare)[0];
+      const [next, runnerUp] = open.filter((a) => left.get(a.id)! > 0).sort(compare);
       if (!next) break;
       const minutes = Math.min(free, left.get(next.id)!);
-      blocks.push({ action: next, minutes });
+      const why = explainPick(next, runnerUp, byRule, settings, date);
+      blocks.push({ action: next, minutes, why });
       free -= minutes;
       left.set(next.id, left.get(next.id)! - minutes);
       planned.set(next.project, (planned.get(next.project) ?? 0) + minutes);

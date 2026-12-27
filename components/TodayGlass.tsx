@@ -1,15 +1,20 @@
 "use client";
 
+import { useState } from "react";
 import { formatMinutes } from "@/lib/plan";
 import { schedule, todayView, type Settings } from "@/lib/schedule";
 import { projectShades } from "@/lib/shades";
 import { setDayHours } from "@/lib/store";
 import { ME, type Action } from "@/lib/types";
+import { WhatNow } from "./WhatNow";
 
 type Props = { actions: Action[]; settings: Settings; hours: number; today: string };
 
 export function TodayGlass({ actions, settings, hours, today }: Props) {
-  const { day, overflow, early, waiting } = todayView(schedule(actions, settings, today, hours), today);
+  const plan = schedule(actions, settings, today, hours);
+  const { day, overflow, early, waiting } = todayView(plan, today);
+  const [asked, setAsked] = useState<string | null>(null);
+  const chosen = day.blocks.find((b) => b.action.id === asked);
   const shades = projectShades(actions);
   const todayHours = day.capacity / 60;
   const height = Math.max(360, todayHours * 40); // pixels
@@ -49,11 +54,25 @@ export function TodayGlass({ actions, settings, hours, today }: Props) {
             <li key={a.id} className={`layer ${shades.get(a.project)}`} aria-hidden={a.done}
               title={`${a.title} · ${formatMinutes(minutes)}`}
               style={{ height: a.done ? 0 : `${(minutes / day.capacity) * 100}%` }}>
-              <span className="truncate px-4">{a.title}</span>
+              {!a.done && (
+                <button className="h-full w-full" aria-pressed={asked === a.id}
+                  aria-label={`Why is this here? ${a.title}`}
+                  onClick={() => setAsked(asked === a.id ? null : a.id)}>
+                  <span className="block truncate px-4">{a.title}</span>
+                </button>
+              )}
             </li>
           );
         })}
       </ul>
+
+      {day.blocks.length > 0 && (
+        <p className="mx-auto mt-3 max-w-sm text-sm" aria-live="polite">
+          {chosen
+            ? <><strong>{chosen.action.title}:</strong> {chosen.why}</>
+            : <span className="text-(--muted)">Tap a task to see why it&apos;s there.</span>}
+        </p>
+      )}
 
       {overflow.length > 0 && (
         <p className="mt-4">
@@ -76,6 +95,8 @@ export function TodayGlass({ actions, settings, hours, today }: Props) {
         <button className="step" aria-label="One hour more today" disabled={todayHours >= 12}
           onClick={() => setDayHours(today, todayHours + 1)}>+</button>
       </div>
+
+      <WhatNow plan={plan} today={today} />
     </section>
   );
 }

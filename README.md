@@ -14,6 +14,8 @@ Live: https://headroom-tau.vercel.app
 - **Your priorities:** order the rules (project minimums, deadlines, marked important, makes money, longest neglected) or pin a task.
 - **Late warnings:** what will be late, and whether your own order caused it.
 - **Radar:** each project's share of the plan, flagging ones going quiet (nothing finished in a week, or no room).
+- **Why is this here?** Tap a planned task to see which rule put it there.
+- **What now?** Say how many minutes you have and get one thing to do.
 - **Undo** for recent changes.
 - **All actions:** yours, loose ends, waiting on others, and done.
 - Light and dark mode. Tasks are saved in your browser, with no login.

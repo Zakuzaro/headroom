@@ -19,6 +19,7 @@ export function Week({ actions, settings, hours, today }: Props) {
   const causedByOrder = lateBecauseOfOrder(actions, settings, today, hours);
   const shades = projectShades(actions);
   const [picked, setPicked] = useState(today);
+  const [asked, setAsked] = useState<string | null>(null);
   const day = plan.days.find((d) => d.date === picked) ?? plan.days[0];
   const free = plan.days.reduce((sum, d) => sum + d.free, 0);
   const inPlan = [...shades.keys()].filter((name) =>
@@ -83,12 +84,17 @@ export function Week({ actions, settings, hours, today }: Props) {
 
       <div className="card p-4">
         <h2 className="font-semibold">{day.date === today ? "Today" : formatDue(day.date)}</h2>
+        {day.blocks.length > 0 && <p className="text-sm text-(--muted)">Tap a task to see why it&apos;s there.</p>}
         {day.blocks.length === 0 && <p className="text-sm text-(--muted)">Nothing planned.</p>}
         <ol>
           {day.blocks.map((b) => (
-            <li key={b.action.id} className="mt-2 flex justify-between gap-3">
-              <span>{b.action.pinned && <strong>Pinned · </strong>}{b.action.title}</span>
-              <span className="shrink-0 text-(--muted)">{formatMinutes(b.minutes)}</span>
+            <li key={b.action.id} className="mt-2">
+              <button className="flex w-full justify-between gap-3 text-left" aria-expanded={asked === b.action.id}
+                onClick={() => setAsked(asked === b.action.id ? null : b.action.id)}>
+                <span>{b.action.pinned && <strong>Pinned · </strong>}{b.action.title}</span>
+                <span className="shrink-0 text-(--muted)">{formatMinutes(b.minutes)}</span>
+              </button>
+              {asked === b.action.id && <p className="text-sm text-(--accent)">{b.why}</p>}
             </li>
           ))}
         </ol>
