@@ -88,6 +88,18 @@ body {
   .layer-a { background: #1f6b60; color: #ffffff; }
   .layer-b { background: #7fbfb1; color: #112e2b; }
   .layer-c { background: #bfe0d8; color: #112e2b; }
+  .layer-d { background: #35544f; color: #ffffff; }
+  .layer-e { background: #e3efe9; color: #112e2b; }
+  .small-glass {
+    width: 100%;
+    height: 14rem;
+    border: 2px solid var(--foreground);
+    border-top: 0;
+    border-radius: 0 0 1.75rem 1.75rem;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column-reverse;
+  }
   .spill {
     background: var(--spill);
     border: 1.5px dashed var(--spill-line);

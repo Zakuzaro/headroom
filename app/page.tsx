@@ -1,14 +1,16 @@
 "use client";
 
+import { useState } from "react";
 import { ActionList } from "@/components/ActionList";
 import { AddAction } from "@/components/AddAction";
 import { Dump } from "@/components/Dump";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { TodayGlass } from "@/components/TodayGlass";
+import { Week } from "@/components/Week";
 import { groupActions, isOverdue } from "@/lib/actions";
 import { toISODate } from "@/lib/dates";
 import { isSample, sampleActions } from "@/lib/sample";
-import { addActions, removeWhere, useActions, useHours } from "@/lib/store";
+import { addActions, removeWhere, undo, useActions, useCanUndo, useHours, useSettings } from "@/lib/store";
 
 export default function Home() {
   const actions = useActions();
@@ -16,7 +18,7 @@ export default function Home() {
   const today = toISODate(new Date());
 
   return (
-    <main className="mx-auto w-full max-w-2xl space-y-8 px-4 py-10">
+    <main className="mx-auto w-full max-w-2xl space-y-8 px-4 pt-10 pb-24">
       <header className="flex items-start justify-between gap-4">
         <div>
         <h1 className="text-3xl font-bold tracking-tight">
@@ -39,11 +41,28 @@ export default function Home() {
 function Board({ actions, today, hours }: { actions: NonNullable<ReturnType<typeof useActions>>; today: string; hours: number }) {
   const groups = groupActions(actions);
   const projects = [...new Set(actions.map((a) => a.project))].sort();
+  const settings = useSettings();
+  const canUndo = useCanUndo();
+  const [view, setView] = useState<"today" | "week">("today");
   const overdue = actions.filter((a) => isOverdue(a, today)).length;
 
   return (
     <>
-      {actions.length > 0 && <TodayGlass actions={actions} hours={hours} today={today} />}
+      {actions.length > 0 && (
+        <>
+          <nav className="flex justify-center gap-2" aria-label="View">
+            {(["today", "week"] as const).map((name) => (
+              <button key={name} aria-pressed={view === name} onClick={() => setView(name)}
+                className={`rounded-full px-5 py-1.5 capitalize ${view === name ? "bg-(--foreground) text-(--background)" : "text-(--muted)"}`}>
+                {name}
+              </button>
+            ))}
+          </nav>
+          {view === "today"
+            ? <TodayGlass actions={actions} settings={settings} hours={hours} today={today} />
+            : <Week actions={actions} settings={settings} hours={hours} today={today} />}
+        </>
+      )}
       <Dump actions={actions} projects={projects} today={today} />
       <details>
         <summary className="link cursor-pointer">Add one by hand</summary>
@@ -70,6 +89,9 @@ function Board({ actions, today, hours }: { actions: NonNullable<ReturnType<type
           <ActionList title="Waiting on" hint="Other people's tasks. They don't use your hours." actions={groups.waiting} today={today} />
           <ActionList title="Done" hint="Finished." actions={groups.done} today={today} />
         </>
+      )}
+      {canUndo && (
+        <button className="button fixed right-4 bottom-4 shadow-lg" onClick={undo}>Undo</button>
       )}
     </>
   );

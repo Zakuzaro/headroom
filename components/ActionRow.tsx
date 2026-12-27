@@ -37,6 +37,14 @@ export function ActionRow({ action, today }: { action: Action; today: string }) 
         )}
       </div>
 
+      {action.owner === ME && !action.done && (
+        <button className={`text-sm ${action.pinned ? "font-semibold text-(--accent)" : "text-(--muted)"}`}
+          aria-pressed={action.pinned ?? false} title="A pinned task goes first"
+          aria-label={`${action.pinned ? "Unpin" : "Pin first"}: ${action.title}`}
+          onClick={() => updateAction(action.id, { pinned: !action.pinned })}>
+          {action.pinned ? "Pinned" : "Pin"}
+        </button>
+      )}
       <button className="text-lg leading-none" aria-pressed={action.important}
         aria-label={action.important ? "Unmark important" : "Mark important"}
         onClick={() => updateAction(action.id, { important: !action.important })}>

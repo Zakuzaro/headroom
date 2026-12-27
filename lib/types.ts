@@ -16,6 +16,10 @@ export type Action = {
   source?: string;
   /** True for the made-up example tasks, so they can be cleared. */
   sample?: boolean;
+  /** Goes first, whatever your rules say. */
+  pinned?: boolean;
+  /** The date it was ticked off, as "YYYY-MM-DD". */
+  doneAt?: string;
 };
 
 /** What you provide when adding an action. The app fills in the rest. */

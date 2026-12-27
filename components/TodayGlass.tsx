@@ -1,52 +1,64 @@
 "use client";
 
-import { formatMinutes, minutesOf, planToday } from "@/lib/plan";
-import { setHours } from "@/lib/store";
-import type { Action } from "@/lib/types";
+import { formatMinutes } from "@/lib/plan";
+import { schedule, todayView, type Settings } from "@/lib/schedule";
+import { projectShades } from "@/lib/shades";
+import { setDayHours } from "@/lib/store";
+import { ME, type Action } from "@/lib/types";
 
-const SHADES = ["layer-a", "layer-b", "layer-c"];
+type Props = { actions: Action[]; settings: Settings; hours: number; today: string };
 
-export function TodayGlass({ actions, hours, today }: { actions: Action[]; hours: number; today: string }) {
-  const capacity = hours * 60;
-  const { mine, fitting, overflow, early, waiting, free } = planToday(actions, capacity, today);
-  const projects = [...new Set(actions.map((a) => a.project))].sort();
-  const shade = (a: Action) => SHADES[projects.indexOf(a.project) % SHADES.length];
-  const height = Math.max(360, hours * 40); // pixels
+export function TodayGlass({ actions, settings, hours, today }: Props) {
+  const { day, overflow, early, waiting } = todayView(schedule(actions, settings, today, hours), today);
+  const shades = projectShades(actions);
+  const todayHours = day.capacity / 60;
+  const height = Math.max(360, todayHours * 40); // pixels
+  const poured = new Map(day.blocks.map((b) => [b.action.id, b.minutes]));
+  // Done tasks stay in the list at zero height, so ticking one off drains it.
+  const layers = [
+    ...actions.filter((a) => a.done && a.owner === ME),
+    ...day.blocks.map((b) => b.action),
+  ];
 
   return (
     <section aria-label="Today" className="text-center">
       <p className="text-5xl font-light tracking-tight">
         {overflow.length > 0
           ? `${overflow.length} too many`
-          : free === 0 ? "Full glass" : formatMinutes(free)}
+          : day.capacity === 0 ? "Day off"
+          : day.free === 0 ? "Full glass" : formatMinutes(day.free)}
       </p>
       <p className="text-(--muted)">
-        {overflow.length > 0 ? "for today" : free === 0 ? "nothing more today" : "of room left today"}
+        {overflow.length > 0 ? "for today"
+          : day.capacity === 0 ? "nothing is planned today"
+          : day.free === 0 ? "nothing more today" : "of room left today"}
       </p>
 
       {overflow.length > 0 && (
         <ul className="mx-auto mt-5 w-60 space-y-2">
-          {overflow.map((a) => (
-            <li key={a.id} className="spill">{a.title} · {formatMinutes(minutesOf(a))}</li>
+          {overflow.map(({ action, minutes }) => (
+            <li key={action.id} className="spill">{action.title} · {formatMinutes(minutes)}{poured.has(action.id) ? " left over" : ""}</li>
           ))}
         </ul>
       )}
 
-      {/* Done tasks stay here at zero height, so ticking one off drains it. */}
       <ul className="glass" style={{ height }}>
-        {mine.filter((a) => a.done || fitting.has(a.id)).map((a) => (
-          <li key={a.id} className={`layer ${shade(a)}`} aria-hidden={a.done}
-            title={`${a.title} · ${formatMinutes(minutesOf(a))}`}
-            style={{ height: a.done ? 0 : `${(minutesOf(a) / capacity) * 100}%` }}>
-            <span className="truncate px-4">{a.title}</span>
-          </li>
-        ))}
+        {layers.map((a) => {
+          const minutes = a.done ? 0 : poured.get(a.id)!;
+          return (
+            <li key={a.id} className={`layer ${shades.get(a.project)}`} aria-hidden={a.done}
+              title={`${a.title} · ${formatMinutes(minutes)}`}
+              style={{ height: a.done ? 0 : `${(minutes / day.capacity) * 100}%` }}>
+              <span className="truncate px-4">{a.title}</span>
+            </li>
+          );
+        })}
       </ul>
 
       {overflow.length > 0 && (
         <p className="mt-4">
-          <strong>{overflow[0].title}</strong>
-          {overflow.length > 1 ? ` and ${overflow.length - 1} more won't` : " won't"} fit today.
+          <strong>{overflow[0].action.title}</strong>
+          {overflow.length > 1 ? ` and ${overflow.length - 1} more won't all` : " won't all"} fit today.
         </p>
       )}
 
@@ -58,11 +70,11 @@ export function TodayGlass({ actions, hours, today }: { actions: Action[]; hours
       )}
 
       <div className="mt-5 flex items-center justify-center gap-4">
-        <button className="step" aria-label="One hour less today" disabled={hours <= 1}
-          onClick={() => setHours(hours - 1)}>−</button>
-        <span className="w-32">{formatMinutes(capacity)} today</span>
-        <button className="step" aria-label="One hour more today" disabled={hours >= 12}
-          onClick={() => setHours(hours + 1)}>+</button>
+        <button className="step" aria-label="One hour less today" disabled={todayHours <= 0}
+          onClick={() => setDayHours(today, todayHours - 1)}>−</button>
+        <span className="w-32">{todayHours === 0 ? "No hours" : formatMinutes(day.capacity)} today</span>
+        <button className="step" aria-label="One hour more today" disabled={todayHours >= 12}
+          onClick={() => setDayHours(today, todayHours + 1)}>+</button>
       </div>
     </section>
   );

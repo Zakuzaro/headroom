@@ -9,14 +9,19 @@ Live: https://headroom-tau.vercel.app
 ## What works today
 
 - **Dump:** paste a note and get a summary and action items, each with the words it came from. A missing owner is left unknown for you to settle.
-- **Today's glass:** your tasks fill the hours you have. What doesn't fit spills over the rim.
+- **Today's glass:** today's part of the plan. Work due today that doesn't fit spills over the rim.
+- **Week:** five days as five glasses. Long tasks carry over to the next day, and you set the hours per day.
+- **Your priorities:** order the rules (project minimums, deadlines, marked important, makes money, longest neglected) or pin a task.
+- **Late warnings:** what will be late, and whether your own order caused it.
+- **Undo** for recent changes.
 - **All actions:** yours, loose ends, waiting on others, and done.
 - Light and dark mode. Tasks are saved in your browser, with no login.
 
 ## Not built yet
 
-- A week view, your own priority rules, and a view of neglected projects.
-- The glass only warns about work due today or late. It does not yet warn that a later deadline is becoming too tight.
+- A view of neglected projects.
+- Dragging rules to reorder them (there are up and down buttons).
+- The plan only looks five days ahead, so a big task due later gets no early warning.
 
 ## How to run it
 
@@ -43,11 +48,13 @@ The free AI tier may use what you send to improve Google's products, so leave pr
 
 ## Decisions, and why
 
-- **The AI reads, code decides.** The model only turns text into tasks. What fits in a day is plain TypeScript (`lib/plan.ts`), so it is predictable and testable.
+- **The AI reads, code decides.** The model only turns text into tasks. What fits in a day is plain TypeScript (`lib/schedule.ts`), so it is predictable and testable.
 - **The reply is not trusted.** `lib/dump.ts` drops dates that don't exist, never fills in a missing owner, and flags a quote that isn't in the note.
 - **You approve everything** before it is added.
 - **No database or logins.** It keeps the project small. The catch is that tasks stay on one device.
 - **The key stays on the server**, so it never reaches the browser or this repository.
+
+- **Rules are ranked, not scored.** The top rule wins and the next only breaks ties, so you can always say why a task came first. The catch is that a lower rule rarely counts.
 
 ## How I used AI to build it
 
