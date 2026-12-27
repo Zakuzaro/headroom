@@ -57,6 +57,8 @@ Rules:
 - Only list things someone still has to do. A note may contain none.
 - owner: "${ME}" if the writer will do it, the person's name if someone else will,
   null if the note does not say. Never guess.
+  The owner is whoever has to do the work, not whoever asks for it: "Ben needs the report" is
+  "${ME}"'s task. "Ben said he'll send the report" is Ben's task. Keep both kinds.
 - due: a date as YYYY-MM-DD only if the note gives one, including words like
   "tomorrow" or "next Friday". Otherwise null. Never invent a date.
   A weekday name, with or without "next" or "by", means the first such day in the list above.

@@ -46,6 +46,20 @@ pnpm test    # runs the tests
 
 The free AI tier may use what you send to improve Google's products, so leave private details out of notes.
 
+## Accuracy scorecard
+
+`eval/notes.json` holds 20 made-up notes (no owner, moved deadlines, Afrikaans, a voice transcript, a note that tries to give the AI orders) with the answer for each, written before the first run. With `pnpm dev` running, run `pnpm score` in a second window. It writes the results to `eval/results.md`.
+
+**First run, 27 December:** 38 of 38 tasks found, 0 invented, right owner 37 of 38, right date 37 of 38 (`eval/results-first-run.md`).
+
+The two misses:
+- "Ayesha wants the spreadsheet soon" was given to Ayesha. She is asking for it, not doing it. I added a rule to the prompt. Because that change came after seeing the result, later scores are not a blind test.
+- "Finish the invoice by Wednesday, and also fix the contact form" (in mixed English and Afrikaans) put Wednesday on both. The answer key gives the form no date, but the sentence can be read either way, so I left the prompt and the key alone.
+
+**Second run, with that rule:** 37 of 38 found, right owner 36 of 37, right date 37 of 37. The rule did not fix the Ayesha miss, and "Kyle said he'll pay Friday" was no longer picked up. The mixed-language date came out right with no change aimed at it, so results move between runs. I then reworded the rule with an example of each case.
+
+The limits: the notes are short, made up, and written with the same AI that wrote the prompt, and each run is a single sample. Real notes will be harder.
+
 ## Decisions, and why
 
 - **The AI reads, code decides.** The model only turns text into tasks. What fits in a day is plain TypeScript (`lib/schedule.ts`), so it is predictable and testable.
