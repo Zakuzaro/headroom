@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { formatMinutes } from "@/lib/plan";
 import { addActions } from "@/lib/store";
 import { ME } from "@/lib/types";
+import { AddedToast } from "./AddedToast";
 
 export function AddAction({ projects }: { projects: string[] }) {
   const [title, setTitle] = useState("");
@@ -13,10 +14,13 @@ export function AddAction({ projects }: { projects: string[] }) {
   const [important, setImportant] = useState(false);
   const [minutes, setMinutes] = useState(60);
 
+  const [addedId, setAddedId] = useState<string | null>(null);
+  const hideToast = useCallback(() => setAddedId(null), []);
+
   function submit(event: React.FormEvent) {
     event.preventDefault(); // stop the browser reloading the page
     if (!title.trim()) return;
-    addActions([
+    const [added] = addActions([
       {
         title: title.trim(),
         project: project.trim() || "General",
@@ -26,6 +30,7 @@ export function AddAction({ projects }: { projects: string[] }) {
         minutes,
       },
     ]);
+    setAddedId(added.id);
     setTitle("");
     setDue("");
     setImportant(false);
@@ -53,6 +58,7 @@ export function AddAction({ projects }: { projects: string[] }) {
         Important
       </label>
       <button className="button sm:col-span-2" type="submit">Add</button>
+      {addedId && <AddedToast key={addedId} id={addedId} onDone={hideToast} />}
     </form>
   );
 }
