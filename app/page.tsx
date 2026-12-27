@@ -79,8 +79,10 @@ function Board({ actions, today, hours }: { actions: NonNullable<ReturnType<type
         </div>
       ) : (
         <>
-          {actions.some(isSample) && (
+          {actions.some(isSample) ? (
             <button className="link" onClick={() => removeWhere(isSample)}>Clear the sample tasks</button>
+          ) : (
+            <button className="link" onClick={() => addActions(sampleActions())}>Add the sample week</button>
           )}
           {overdue > 0 && (
             <p className="font-semibold text-(--danger)">{overdue} overdue</p>
